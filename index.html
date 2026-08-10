@@ -1,1 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Get It Squared</title>
 
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #111827;
+    color: white;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 5px;
+    letter-spacing: 2px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #9ca3af;
+    margin-bottom: 20px;
+}
+
+.controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+button {
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#pickButton {
+    background: white;
+    color: #111827;
+}
+
+#resetButton {
+    background: #374151;
+    color: white;
+}
+
+.counter {
+    margin-left: auto;
+    font-weight: bold;
+}
+
+.board-container {
+    overflow-x: auto;
+    background: #1f2937;
+    padding: 12px;
+    border-radius: 15px;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: 65px repeat(10, 1fr);
+    min-width: 620px;
+}
+
+.cell {
+    aspect-ratio: 1;
+    border: 1px solid #374151;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.axis {
+    background: #111827;
+    color: #d1d5db;
+}
+
+.corner {
+    font-size: 9px;
+}
+
+.available {
+    background: #166534;
+    cursor: pointer;
+}
+
+.available:hover {
+    background: #15803d;
+}
+
+.mine {
+    background: #eab308;
+    color: #111827;
+    cursor: pointer;
+}
+
+.claimed {
+    background: #991b1b;
+    color: white;
+    cursor: not-allowed;
+}
+
+.legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+    color: #d1d5db;
+}
+
+.dot {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    border-radius: 4px;
+    margin-right: 5px;
+    vertical-align: middle;
+}
+
+.message {
+    margin-top: 18px;
+    background: #1f2937;
+    padding: 15px;
+    border-radius: 12px;
+    color: #d1d5db;
+}
+
+.locked {
+    color: #facc15;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>GET IT SQUARED</h1>
+
+<div class="subtitle">
+Pick your square. Play your odds.
+</div>
+
+<div class="controls">
+
+<button id="pickButton">
+Pick Your Squares
+</button>
+
+<button id="resetButton">
+Reset Demo
+</button>
+
+<div class="counter" id="counter">
+0 / 100
+</div>
+
+</div>
+
+<div class="board-container">
+<div id="board" class="board"></div>
+</div>
+
+<div class="legend">
+
+<span>
+<span class="dot" style="background:#166534"></span>
+Available
+</span>
+
+<span>
+<span class="dot" style="background:#eab308"></span>
+Your Square
+</span>
+
+<span>
+<span class="dot" style="background:#991b1b"></span>
+Already Picked
+</span>
+
+</div>
+
+<div id="message" class="message">
+<strong>Ready.</strong>
+Click "Pick Your Squares" to begin.
+</div>
+
+</div>
+
+<script>
+
+const board = document.getElementById("board");
+const counter = document.getElementById("counter");
+const message = document.getElementById("message");
+
+const pickButton = document.getElementById("pickButton");
+const resetButton = document.getElementById("resetButton");
+
+let squares = Array(100).fill("available");
+
+let gameStarted = false;
+let gameLocked = false;
+
+let topNumbers = null;
+let leftNumbers = null;
+
+
+/* RANDOMIZE NUMBERS */
+
+function shuffle(array) {
+
+    for (let i = array.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [array[i], array[j]] =
+        [array[j], array[i]];
+    }
+
+    return array;
+}
+
+
+/* UPDATE COUNTER */
+
+function updateCounter() {
+
+    const claimed =
+        squares.filter(
+            square => square !== "available"
+        ).length;
+
+    counter.textContent =
+        claimed + " / 100";
+}
+
+
+/* DRAW BOARD */
+
+function drawBoard() {
+
+    board.innerHTML = "";
+
+    const corner = document.createElement("div");
+
+    corner.className =
+        "cell axis corner";
+
+    corner.innerHTML =
+        "TEAM B ↓<br>TEAM A →";
+
+    board.appendChild(corner);
+
+
+    for (let column = 0; column < 10; column++) {
+
+        const axis =
+            document.createElement("div");
+
+        axis.className =
+            "cell axis";
+
+        axis.textContent =
+            topNumbers
+            ? topNumbers[column]
+            : "";
+
+        board.appendChild(axis);
+    }
+
+
+    for (let row = 0; row < 10; row++) {
+
+        const leftAxis =
+            document.createElement("div");
+
+        leftAxis.className =
+            "cell axis";
+
+        leftAxis.textContent =
+            leftNumbers
+            ? leftNumbers[row]
+            : "";
+
+        board.appendChild(leftAxis);
+
+
+        for (let column = 0; column < 10; column++) {
+
+            const index =
+                row * 10 + column;
+
+            const square =
+                document.createElement("div");
+
+            square.className =
+                "cell " + squares[index];
+
+
+            if (squares[index] === "mine") {
+
+                square.textContent = "YOU";
+
+            } else if (
+                squares[index] === "claimed"
+            ) {
+
+                square.textContent = "TAKEN";
+            }
+
+
+            square.dataset.index = index;
+
+            square.addEventListener(
+                "click",
+                () => selectSquare(index)
+            );
+
+            board.appendChild(square);
+        }
+    }
+
+    updateCounter();
+}
+
+
+/* SELECT A SQUARE */
+
+function selectSquare(index) {
+
+    if (gameLocked) return;
+
+    if (!gameStarted) return;
+
+    if (squares[index] === "claimed") return;
+
+
+    if (squares[index] === "available") {
+
+        squares[index] = "mine";
+
+    } else if (squares[index] === "mine") {
+
+        squares[index] = "available";
+    }
+
+
+    drawBoard();
+
+
+    if (
+        squares.every(
+            square => square !== "available"
+        )
+    ) {
+
+        lockBoard();
+    }
+}
+
+
+/* TEMPORARY DEMO PLAYERS */
+
+function simulateOtherPlayers() {
+
+    const available = [];
+
+    squares.forEach(
+        (state, index) => {
+
+            if (state === "available") {
+                available.push(index);
+            }
+
+        }
+    );
+
+
+    shuffle(available);
+
+
+    for (
+        let i = 0;
+        i < Math.min(8, available.length);
+        i++
+    ) {
+
+        squares[available[i]] =
+            "claimed";
+    }
+}
+
+
+/* LOCK BOARD */
+
+function lockBoard() {
+
+    gameLocked = true;
+    gameStarted = false;
+
+    topNumbers =
+        shuffle([0,1,2,3,4,5,6,7,8,9]);
+
+    leftNumbers =
+        shuffle([0,1,2,3,4,5,6,7,8,9]);
+
+    pickButton.disabled = true;
+
+    message.innerHTML =
+        '<strong class="locked">' +
+        '🔒 BOARD LOCKED' +
+        '</strong><br><br>' +
+        'All 100 squares have been claimed. ' +
+        'The numbers have now been randomly ' +
+        'generated and locked for this game.';
+
+    drawBoard();
+}
+
+
+/* START GAME */
+
+pickButton.addEventListener(
+    "click",
+    () => {
+
+        if (gameLocked) return;
+
+        gameStarted = true;
+
+        pickButton.disabled = true;
+
+        simulateOtherPlayers();
+
+        message.innerHTML =
+            "<strong>Pick your squares.</strong><br><br>" +
+            "🟩 Green = available<br>" +
+            "🟨 Yellow = your square<br>" +
+            "🟥 Red = already picked";
+
+        drawBoard();
+    }
+);
+
+
+/* RESET */
+
+resetButton.addEventListener(
+    "click",
+    () => {
+
+        squares =
+            Array(100).fill("available");
+
+        gameStarted = false;
+        gameLocked = false;
+
+        topNumbers = null;
+        leftNumbers = null;
+
+        pickButton.disabled = false;
+
+        message.innerHTML =
+            "<strong>Ready.</strong> " +
+            'Click "Pick Your Squares" to begin.';
+
+        drawBoard();
+    }
+);
+
+
+/* START WITH BLANK BOARD */
+
+drawBoard();
+
+</script>
+
+</body>
+  </html>
