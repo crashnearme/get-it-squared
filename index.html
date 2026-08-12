@@ -3,10 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Get It Squared</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
@@ -16,46 +19,95 @@ body {
 }
 
 .container {
-    max-width: 900px;
+    max-width: 950px;
     margin: auto;
     padding: 20px;
 }
 
-h1 {
+header {
     text-align: center;
-    margin-bottom: 5px;
+    margin-bottom: 25px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 32px;
     letter-spacing: 2px;
 }
 
 .subtitle {
-    text-align: center;
     color: #9ca3af;
-    margin-bottom: 20px;
+    margin-top: 6px;
 }
 
-.controls {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    margin-bottom: 15px;
+.card {
+    background: #1f2937;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+h2 {
+    margin-top: 0;
+}
+
+label {
+    display: block;
+    margin-top: 14px;
+    margin-bottom: 6px;
+    color: #d1d5db;
+    font-size: 14px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border-radius: 9px;
+    border: 1px solid #4b5563;
+    background: #111827;
+    color: white;
+    font-size: 16px;
 }
 
 button {
     border: none;
     border-radius: 10px;
-    padding: 12px 18px;
+    padding: 13px 18px;
     font-weight: bold;
     cursor: pointer;
 }
 
-#pickButton {
+.primary {
     background: white;
     color: #111827;
 }
 
-#resetButton {
+.secondary {
     background: #374151;
     color: white;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
+
+.hidden {
+    display: none;
+}
+
+.game-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.game-info {
+    color: #d1d5db;
+    font-size: 14px;
 }
 
 .counter {
@@ -63,17 +115,17 @@ button {
     font-weight: bold;
 }
 
-.board-container {
+.board-wrapper {
     overflow-x: auto;
-    background: #1f2937;
-    padding: 12px;
-    border-radius: 15px;
+    background: #111827;
+    padding: 10px;
+    border-radius: 14px;
 }
 
 .board {
     display: grid;
-    grid-template-columns: 65px repeat(10, 1fr);
-    min-width: 620px;
+    grid-template-columns: 65px repeat(10, minmax(45px, 1fr));
+    min-width: 600px;
 }
 
 .cell {
@@ -88,12 +140,12 @@ button {
 }
 
 .axis {
-    background: #111827;
+    background: #0b1220;
     color: #d1d5db;
 }
 
 .corner {
-    font-size: 9px;
+    font-size: 8px;
 }
 
 .available {
@@ -119,31 +171,47 @@ button {
 
 .legend {
     display: flex;
-    gap: 20px;
+    gap: 18px;
     flex-wrap: wrap;
-    margin-top: 15px;
+    margin-top: 14px;
     color: #d1d5db;
+    font-size: 13px;
 }
 
 .dot {
     display: inline-block;
-    width: 15px;
-    height: 15px;
-    border-radius: 4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
     margin-right: 5px;
-    vertical-align: middle;
+    vertical-align: -2px;
 }
 
 .message {
-    margin-top: 18px;
-    background: #1f2937;
-    padding: 15px;
-    border-radius: 12px;
+    margin-top: 15px;
+    background: #111827;
+    padding: 14px;
+    border-radius: 10px;
     color: #d1d5db;
+}
+
+.share-link {
+    background: #111827;
+    padding: 12px;
+    border-radius: 8px;
+    word-break: break-all;
+    font-family: monospace;
+    font-size: 13px;
 }
 
 .locked {
     color: #facc15;
+}
+
+.small {
+    color: #9ca3af;
+    font-size: 12px;
+    margin-top: 10px;
 }
 </style>
 </head>
@@ -152,99 +220,355 @@ button {
 
 <div class="container">
 
-<h1>GET IT SQUARED</h1>
+<header>
+    <h1>GET IT SQUARED</h1>
+    <div class="subtitle">
+        Pick your square. Play your odds.
+    </div>
+</header>
 
-<div class="subtitle">
-Pick your square. Play your odds.
+
+<!-- CREATE GAME -->
+
+<section id="createScreen" class="card">
+
+    <h2>Create a Game</h2>
+
+    <label for="teamA">
+        Team A
+    </label>
+
+    <input
+        id="teamA"
+        type="text"
+        placeholder="Example: Cowboys"
+    >
+
+
+    <label for="teamB">
+        Team B
+    </label>
+
+    <input
+        id="teamB"
+        type="text"
+        placeholder="Example: Eagles"
+    >
+
+
+    <label for="price">
+        Price per Square
+    </label>
+
+    <input
+        id="price"
+        type="number"
+        min="0"
+        step="0.01"
+        value="10"
+    >
+
+
+    <div class="actions">
+
+        <button
+            id="createGameButton"
+            class="primary"
+        >
+            Create Game
+        </button>
+
+    </div>
+
+    <div class="small">
+        Prototype only. No real money or payments are processed yet.
+    </div>
+
+</section>
+
+
+
+<!-- GAME -->
+
+<section
+    id="gameScreen"
+    class="hidden"
+>
+
+
+    <div class="card">
+
+        <div class="game-header">
+
+            <div>
+
+                <h2
+                    id="gameTitle"
+                >
+                    Game
+                </h2>
+
+                <div
+                    id="gameInfo"
+                    class="game-info"
+                >
+                </div>
+
+            </div>
+
+            <div
+                id="counter"
+                class="counter"
+            >
+                0 / 100
+            </div>
+
+        </div>
+
+
+        <div class="actions">
+
+            <button
+                id="startButton"
+                class="primary"
+            >
+                Start Picking Squares
+            </button>
+
+            <button
+                id="resetButton"
+                class="secondary"
+            >
+                Reset Game
+            </button>
+
+        </div>
+
+
+        <div
+            id="message"
+            class="message"
+        >
+            Create a game and start picking squares.
+        </div>
+
+    </div>
+
+
+
+    <!-- BOARD -->
+
+    <div class="card">
+
+        <div class="board-wrapper">
+
+            <div
+                id="board"
+                class="board"
+            >
+            </div>
+
+        </div>
+
+
+        <div class="legend">
+
+            <span>
+                <span
+                    class="dot"
+                    style="background:#166534"
+                ></span>
+                Available
+            </span>
+
+            <span>
+                <span
+                    class="dot"
+                    style="background:#eab308"
+                ></span>
+                Your Square
+            </span>
+
+            <span>
+                <span
+                    class="dot"
+                    style="background:#991b1b"
+                ></span>
+                Already Picked
+            </span>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- GAME LINK -->
+
+    <div class="card">
+
+        <h3>
+            Game Link
+        </h3>
+
+        <div
+            id="gameLink"
+            class="share-link"
+        >
+        </div>
+
+        <div class="small">
+            This will eventually be the link players use
+            to join this specific game.
+        </div>
+
+    </div>
+
+</section>
+
 </div>
 
-<div class="controls">
 
-<button id="pickButton">
-Pick Your Squares
-</button>
-
-<button id="resetButton">
-Reset Demo
-</button>
-
-<div class="counter" id="counter">
-0 / 100
-</div>
-
-</div>
-
-<div class="board-container">
-<div id="board" class="board"></div>
-</div>
-
-<div class="legend">
-
-<span>
-<span class="dot" style="background:#166534"></span>
-Available
-</span>
-
-<span>
-<span class="dot" style="background:#eab308"></span>
-Your Square
-</span>
-
-<span>
-<span class="dot" style="background:#991b1b"></span>
-Already Picked
-</span>
-
-</div>
-
-<div id="message" class="message">
-<strong>Ready.</strong>
-Click "Pick Your Squares" to begin.
-</div>
-
-</div>
 
 <script>
 
-const board = document.getElementById("board");
-const counter = document.getElementById("counter");
-const message = document.getElementById("message");
+/* =========================
+   GAME VARIABLES
+========================= */
 
-const pickButton = document.getElementById("pickButton");
-const resetButton = document.getElementById("resetButton");
-
-let squares = Array(100).fill("available");
+let squares =
+    Array(100).fill("available");
 
 let gameStarted = false;
+
 let gameLocked = false;
 
 let topNumbers = null;
+
 let leftNumbers = null;
 
+let game = {
+    id: "",
+    teamA: "",
+    teamB: "",
+    price: 0
+};
 
-/* RANDOMIZE NUMBERS */
+
+/* =========================
+   GET ELEMENTS
+========================= */
+
+const createScreen =
+    document.getElementById(
+        "createScreen"
+    );
+
+const gameScreen =
+    document.getElementById(
+        "gameScreen"
+    );
+
+const createGameButton =
+    document.getElementById(
+        "createGameButton"
+    );
+
+const startButton =
+    document.getElementById(
+        "startButton"
+    );
+
+const resetButton =
+    document.getElementById(
+        "resetButton"
+    );
+
+const board =
+    document.getElementById(
+        "board"
+    );
+
+const counter =
+    document.getElementById(
+        "counter"
+    );
+
+const message =
+    document.getElementById(
+        "message"
+    );
+
+const gameTitle =
+    document.getElementById(
+        "gameTitle"
+    );
+
+const gameInfo =
+    document.getElementById(
+        "gameInfo"
+    );
+
+const gameLink =
+    document.getElementById(
+        "gameLink"
+    );
+
+
+/* =========================
+   RANDOM NUMBER SHUFFLE
+========================= */
 
 function shuffle(array) {
 
-    for (let i = array.length - 1; i > 0; i--) {
+    for (
+        let i = array.length - 1;
+        i > 0;
+        i--
+    ) {
 
-        const j = Math.floor(Math.random() * (i + 1));
+        const randomIndex =
+            Math.floor(
+                Math.random() * (i + 1)
+            );
 
-        [array[i], array[j]] =
-        [array[j], array[i]];
+        [
+            array[i],
+            array[randomIndex]
+        ] =
+        [
+            array[randomIndex],
+            array[i]
+        ];
     }
 
     return array;
 }
 
 
-/* UPDATE COUNTER */
+/* =========================
+   GAME ID
+========================= */
+
+function createGameId() {
+
+    return Math.random()
+        .toString(36)
+        .substring(2, 8)
+        .toUpperCase();
+}
+
+
+/* =========================
+   UPDATE COUNTER
+========================= */
 
 function updateCounter() {
 
     const claimed =
         squares.filter(
-            square => square !== "available"
+            square =>
+                square !== "available"
         ).length;
 
     counter.textContent =
@@ -252,245 +576,476 @@ function updateCounter() {
 }
 
 
-/* DRAW BOARD */
+/* =========================
+   DRAW BOARD
+========================= */
 
 function drawBoard() {
 
     board.innerHTML = "";
 
-    const corner = document.createElement("div");
+
+    /* TOP LEFT CORNER */
+
+    const corner =
+        document.createElement(
+            "div"
+        );
 
     corner.className =
         "cell axis corner";
 
     corner.innerHTML =
-        "TEAM B ↓<br>TEAM A →";
+        game.teamB +
+        " ↓<br>" +
+        game.teamA +
+        " →";
 
-    board.appendChild(corner);
+    board.appendChild(
+        corner
+    );
 
 
-    for (let column = 0; column < 10; column++) {
+    /* TOP NUMBERS */
 
-        const axis =
-            document.createElement("div");
+    for (
+        let column = 0;
+        column < 10;
+        column++
+    ) {
 
-        axis.className =
+        const cell =
+            document.createElement(
+                "div"
+            );
+
+        cell.className =
             "cell axis";
 
-        axis.textContent =
-            topNumbers
-            ? topNumbers[column]
-            : "";
+        if (topNumbers) {
 
-        board.appendChild(axis);
+            cell.textContent =
+                topNumbers[column];
+
+        }
+
+        board.appendChild(
+            cell
+        );
     }
 
 
-    for (let row = 0; row < 10; row++) {
+    /* ROWS */
 
-        const leftAxis =
-            document.createElement("div");
+    for (
+        let row = 0;
+        row < 10;
+        row++
+    ) {
 
-        leftAxis.className =
+
+        /* LEFT NUMBER */
+
+        const leftCell =
+            document.createElement(
+                "div"
+            );
+
+        leftCell.className =
             "cell axis";
 
-        leftAxis.textContent =
-            leftNumbers
-            ? leftNumbers[row]
-            : "";
+        if (leftNumbers) {
 
-        board.appendChild(leftAxis);
+            leftCell.textContent =
+                leftNumbers[row];
+
+        }
+
+        board.appendChild(
+            leftCell
+        );
 
 
-        for (let column = 0; column < 10; column++) {
+        /* SQUARES */
+
+        for (
+            let column = 0;
+            column < 10;
+            column++
+        ) {
 
             const index =
                 row * 10 + column;
 
             const square =
-                document.createElement("div");
+                document.createElement(
+                    "div"
+                );
 
             square.className =
-                "cell " + squares[index];
+                "cell " +
+                squares[index];
 
 
-            if (squares[index] === "mine") {
-
-                square.textContent = "YOU";
-
-            } else if (
-                squares[index] === "claimed"
+            if (
+                squares[index] ===
+                "mine"
             ) {
 
-                square.textContent = "TAKEN";
+                square.textContent =
+                    "YOU";
+
             }
 
 
-            square.dataset.index = index;
+            if (
+                squares[index] ===
+                "claimed"
+            ) {
+
+                square.textContent =
+                    "TAKEN";
+
+            }
+
 
             square.addEventListener(
                 "click",
-                () => selectSquare(index)
+                function() {
+
+                    selectSquare(
+                        index
+                    );
+
+                }
             );
 
-            board.appendChild(square);
+
+            board.appendChild(
+                square
+            );
         }
     }
+
 
     updateCounter();
 }
 
 
-/* SELECT A SQUARE */
+/* =========================
+   SELECT SQUARE
+========================= */
 
 function selectSquare(index) {
 
-    if (gameLocked) return;
+    if (!gameStarted) {
+        return;
+    }
 
-    if (!gameStarted) return;
+    if (gameLocked) {
+        return;
+    }
 
-    if (squares[index] === "claimed") return;
+    if (
+        squares[index] ===
+        "claimed"
+    ) {
+
+        return;
+    }
 
 
-    if (squares[index] === "available") {
+    if (
+        squares[index] ===
+        "available"
+    ) {
 
-        squares[index] = "mine";
+        squares[index] =
+            "mine";
 
-    } else if (squares[index] === "mine") {
+    }
 
-        squares[index] = "available";
+    else if (
+        squares[index] ===
+        "mine"
+    ) {
+
+        squares[index] =
+            "available";
     }
 
 
     drawBoard();
 
 
-    if (
+    /* CHECK FULL BOARD */
+
+    const boardFull =
         squares.every(
-            square => square !== "available"
-        )
-    ) {
+            square =>
+                square !==
+                "available"
+        );
+
+
+    if (boardFull) {
 
         lockBoard();
+
     }
 }
 
 
-/* TEMPORARY DEMO PLAYERS */
-
-function simulateOtherPlayers() {
-
-    const available = [];
-
-    squares.forEach(
-        (state, index) => {
-
-            if (state === "available") {
-                available.push(index);
-            }
-
-        }
-    );
-
-
-    shuffle(available);
-
-
-    for (
-        let i = 0;
-        i < Math.min(8, available.length);
-        i++
-    ) {
-
-        squares[available[i]] =
-            "claimed";
-    }
-}
-
-
-/* LOCK BOARD */
+/* =========================
+   LOCK BOARD
+========================= */
 
 function lockBoard() {
 
     gameLocked = true;
+
     gameStarted = false;
 
+
+    /* RANDOM NUMBERS */
+
     topNumbers =
-        shuffle([0,1,2,3,4,5,6,7,8,9]);
+        shuffle(
+            [
+                0,1,2,3,4,
+                5,6,7,8,9
+            ]
+        );
 
     leftNumbers =
-        shuffle([0,1,2,3,4,5,6,7,8,9]);
+        shuffle(
+            [
+                0,1,2,3,4,
+                5,6,7,8,9
+            ]
+        );
 
-    pickButton.disabled = true;
+
+    startButton.disabled =
+        true;
+
 
     message.innerHTML =
+
         '<strong class="locked">' +
         '🔒 BOARD LOCKED' +
         '</strong><br><br>' +
-        'All 100 squares have been claimed. ' +
-        'The numbers have now been randomly ' +
-        'generated and locked for this game.';
+
+        'All 100 squares have been ' +
+        'claimed.<br>' +
+
+        'The numbers have been ' +
+        'randomly assigned.';
+
 
     drawBoard();
 }
 
 
-/* START GAME */
+/* =========================
+   CREATE GAME
+========================= */
 
-pickButton.addEventListener(
+createGameButton.addEventListener(
     "click",
-    () => {
+    function() {
 
-        if (gameLocked) return;
+        const teamA =
+            document.getElementById(
+                "teamA"
+            ).value.trim();
 
-        gameStarted = true;
+        const teamB =
+            document.getElementById(
+                "teamB"
+            ).value.trim();
 
-        pickButton.disabled = true;
+        const price =
+            Number(
+                document.getElementById(
+                    "price"
+                ).value
+            );
 
-        simulateOtherPlayers();
 
-        message.innerHTML =
-            "<strong>Pick your squares.</strong><br><br>" +
-            "🟩 Green = available<br>" +
-            "🟨 Yellow = your square<br>" +
-            "🟥 Red = already picked";
+        game.teamA =
+            teamA || "Team A";
+
+        game.teamB =
+            teamB || "Team B";
+
+        game.price =
+            price || 0;
+
+        game.id =
+            createGameId();
+
+
+        /* RESET GAME */
+
+        squares =
+            Array(100).fill(
+                "available"
+            );
+
+        gameStarted =
+            false;
+
+        gameLocked =
+            false;
+
+        topNumbers =
+            null;
+
+        leftNumbers =
+            null;
+
+
+        /* DISPLAY GAME */
+
+        gameTitle.textContent =
+            game.teamA +
+            " vs " +
+            game.teamB;
+
+
+        gameInfo.innerHTML =
+            "Game #" +
+            game.id +
+            " &nbsp; • &nbsp; " +
+
+            "$" +
+            game.price.toFixed(2) +
+            " per square &nbsp; • &nbsp; " +
+
+            "100 squares";
+
+
+        gameLink.textContent =
+            window.location.href
+            .split("#")[0] +
+            "#game=" +
+            game.id;
+
+
+        createScreen
+            .classList
+            .add("hidden");
+
+
+        gameScreen
+            .classList
+            .remove("hidden");
+
+
+        startButton.disabled =
+            false;
+
+
+        message.textContent =
+            "Game created. " +
+            "Start picking when you're ready.";
+
 
         drawBoard();
+
     }
 );
 
 
-/* RESET */
+/* =========================
+   START PICKING
+========================= */
+
+startButton.addEventListener(
+    "click",
+    function() {
+
+        if (gameLocked) {
+            return;
+        }
+
+
+        gameStarted =
+            true;
+
+
+        startButton.disabled =
+            true;
+
+
+        message.innerHTML =
+
+            "<strong>" +
+            "Pick your squares." +
+            "</strong><br><br>" +
+
+            "🟩 Green = available<br>" +
+
+            "🟨 Yellow = your square<br>" +
+
+            "🟥 Red = already picked";
+
+
+        drawBoard();
+
+    }
+);
+
+
+/* =========================
+   RESET
+========================= */
 
 resetButton.addEventListener(
     "click",
-    () => {
+    function() {
 
         squares =
-            Array(100).fill("available");
+            Array(100).fill(
+                "available"
+            );
 
-        gameStarted = false;
-        gameLocked = false;
+        gameStarted =
+            false;
 
-        topNumbers = null;
-        leftNumbers = null;
+        gameLocked =
+            false;
 
-        pickButton.disabled = false;
+        topNumbers =
+            null;
 
-        message.innerHTML =
-            "<strong>Ready.</strong> " +
-            'Click "Pick Your Squares" to begin.';
+        leftNumbers =
+            null;
+
+
+        startButton.disabled =
+            false;
+
+
+        message.textContent =
+            "Game reset. " +
+            "Start picking when you're ready.";
+
 
         drawBoard();
+
     }
 );
 
 
-/* START WITH BLANK BOARD */
+/* =========================
+   INITIAL BOARD
+========================= */
 
 drawBoard();
 
 </script>
 
 </body>
-  </html>
+</html>
