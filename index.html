@@ -1,2 +1,1051 @@
-const SUPABASE_URL = "https://wsazdtwoceauysbmobmh.supabase.co";
-const SUPABASE_KEY = "sb_publishable_D_uphU29m_nDqt1G1rrbhw_AvPZ0jdp";
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Get It Squared</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #111827;
+    color: white;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 32px;
+    letter-spacing: 2px;
+}
+
+.subtitle {
+    color: #9ca3af;
+    margin-top: 6px;
+}
+
+.card {
+    background: #1f2937;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+h2 {
+    margin-top: 0;
+}
+
+label {
+    display: block;
+    margin-top: 14px;
+    margin-bottom: 6px;
+    color: #d1d5db;
+    font-size: 14px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border-radius: 9px;
+    border: 1px solid #4b5563;
+    background: #111827;
+    color: white;
+    font-size: 16px;
+}
+
+button {
+    border: none;
+    border-radius: 10px;
+    padding: 13px 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.primary {
+    background: white;
+    color: #111827;
+}
+
+.secondary {
+    background: #374151;
+    color: white;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
+
+.hidden {
+    display: none;
+}
+
+.game-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.game-info {
+    color: #d1d5db;
+    font-size: 14px;
+}
+
+.counter {
+    margin-left: auto;
+    font-weight: bold;
+}
+
+.board-wrapper {
+    overflow-x: auto;
+    background: #111827;
+    padding: 10px;
+    border-radius: 14px;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: 65px repeat(10, minmax(45px, 1fr));
+    min-width: 600px;
+}
+
+.cell {
+    aspect-ratio: 1;
+    border: 1px solid #374151;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.axis {
+    background: #0b1220;
+    color: #d1d5db;
+}
+
+.corner {
+    font-size: 8px;
+}
+
+.available {
+    background: #166534;
+    cursor: pointer;
+}
+
+.available:hover {
+    background: #15803d;
+}
+
+.mine {
+    background: #eab308;
+    color: #111827;
+    cursor: pointer;
+}
+
+.claimed {
+    background: #991b1b;
+    color: white;
+    cursor: not-allowed;
+}
+
+.legend {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    color: #d1d5db;
+    font-size: 13px;
+}
+
+.dot {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    margin-right: 5px;
+    vertical-align: -2px;
+}
+
+.message {
+    margin-top: 15px;
+    background: #111827;
+    padding: 14px;
+    border-radius: 10px;
+    color: #d1d5db;
+}
+
+.share-link {
+    background: #111827;
+    padding: 12px;
+    border-radius: 8px;
+    word-break: break-all;
+    font-family: monospace;
+    font-size: 13px;
+}
+
+.locked {
+    color: #facc15;
+}
+
+.small {
+    color: #9ca3af;
+    font-size: 12px;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>GET IT SQUARED</h1>
+    <div class="subtitle">
+        Pick your square. Play your odds.
+    </div>
+</header>
+
+
+<!-- CREATE GAME -->
+
+<section id="createScreen" class="card">
+
+    <h2>Create a Game</h2>
+
+    <label for="teamA">
+        Team A
+    </label>
+
+    <input
+        id="teamA"
+        type="text"
+        placeholder="Example: Cowboys"
+    >
+
+
+    <label for="teamB">
+        Team B
+    </label>
+
+    <input
+        id="teamB"
+        type="text"
+        placeholder="Example: Eagles"
+    >
+
+
+    <label for="price">
+        Price per Square
+    </label>
+
+    <input
+        id="price"
+        type="number"
+        min="0"
+        step="0.01"
+        value="10"
+    >
+
+
+    <div class="actions">
+
+        <button
+            id="createGameButton"
+            class="primary"
+        >
+            Create Game
+        </button>
+
+    </div>
+
+    <div class="small">
+        Prototype only. No real money or payments are processed yet.
+    </div>
+
+</section>
+
+
+
+<!-- GAME -->
+
+<section
+    id="gameScreen"
+    class="hidden"
+>
+
+
+    <div class="card">
+
+        <div class="game-header">
+
+            <div>
+
+                <h2
+                    id="gameTitle"
+                >
+                    Game
+                </h2>
+
+                <div
+                    id="gameInfo"
+                    class="game-info"
+                >
+                </div>
+
+            </div>
+
+            <div
+                id="counter"
+                class="counter"
+            >
+                0 / 100
+            </div>
+
+        </div>
+
+
+        <div class="actions">
+
+            <button
+                id="startButton"
+                class="primary"
+            >
+                Start Picking Squares
+            </button>
+
+            <button
+                id="resetButton"
+                class="secondary"
+            >
+                Reset Game
+            </button>
+
+        </div>
+
+
+        <div
+            id="message"
+            class="message"
+        >
+            Create a game and start picking squares.
+        </div>
+
+    </div>
+
+
+
+    <!-- BOARD -->
+
+    <div class="card">
+
+        <div class="board-wrapper">
+
+            <div
+                id="board"
+                class="board"
+            >
+            </div>
+
+        </div>
+
+
+        <div class="legend">
+
+            <span>
+                <span
+                    class="dot"
+                    style="background:#166534"
+                ></span>
+                Available
+            </span>
+
+            <span>
+                <span
+                    class="dot"
+                    style="background:#eab308"
+                ></span>
+                Your Square
+            </span>
+
+            <span>
+                <span
+                    class="dot"
+                    style="background:#991b1b"
+                ></span>
+                Already Picked
+            </span>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- GAME LINK -->
+
+    <div class="card">
+
+        <h3>
+            Game Link
+        </h3>
+
+        <div
+            id="gameLink"
+            class="share-link"
+        >
+        </div>
+
+        <div class="small">
+            This will eventually be the link players use
+            to join this specific game.
+        </div>
+
+    </div>
+
+</section>
+
+</div>
+
+
+
+<script>
+
+/* =========================
+   GAME VARIABLES
+========================= */
+
+let squares =
+    Array(100).fill("available");
+
+let gameStarted = false;
+
+let gameLocked = false;
+
+let topNumbers = null;
+
+let leftNumbers = null;
+
+let game = {
+    id: "",
+    teamA: "",
+    teamB: "",
+    price: 0
+};
+
+
+/* =========================
+   GET ELEMENTS
+========================= */
+
+const createScreen =
+    document.getElementById(
+        "createScreen"
+    );
+
+const gameScreen =
+    document.getElementById(
+        "gameScreen"
+    );
+
+const createGameButton =
+    document.getElementById(
+        "createGameButton"
+    );
+
+const startButton =
+    document.getElementById(
+        "startButton"
+    );
+
+const resetButton =
+    document.getElementById(
+        "resetButton"
+    );
+
+const board =
+    document.getElementById(
+        "board"
+    );
+
+const counter =
+    document.getElementById(
+        "counter"
+    );
+
+const message =
+    document.getElementById(
+        "message"
+    );
+
+const gameTitle =
+    document.getElementById(
+        "gameTitle"
+    );
+
+const gameInfo =
+    document.getElementById(
+        "gameInfo"
+    );
+
+const gameLink =
+    document.getElementById(
+        "gameLink"
+    );
+
+
+/* =========================
+   RANDOM NUMBER SHUFFLE
+========================= */
+
+function shuffle(array) {
+
+    for (
+        let i = array.length - 1;
+        i > 0;
+        i--
+    ) {
+
+        const randomIndex =
+            Math.floor(
+                Math.random() * (i + 1)
+            );
+
+        [
+            array[i],
+            array[randomIndex]
+        ] =
+        [
+            array[randomIndex],
+            array[i]
+        ];
+    }
+
+    return array;
+}
+
+
+/* =========================
+   GAME ID
+========================= */
+
+function createGameId() {
+
+    return Math.random()
+        .toString(36)
+        .substring(2, 8)
+        .toUpperCase();
+}
+
+
+/* =========================
+   UPDATE COUNTER
+========================= */
+
+function updateCounter() {
+
+    const claimed =
+        squares.filter(
+            square =>
+                square !== "available"
+        ).length;
+
+    counter.textContent =
+        claimed + " / 100";
+}
+
+
+/* =========================
+   DRAW BOARD
+========================= */
+
+function drawBoard() {
+
+    board.innerHTML = "";
+
+
+    /* TOP LEFT CORNER */
+
+    const corner =
+        document.createElement(
+            "div"
+        );
+
+    corner.className =
+        "cell axis corner";
+
+    corner.innerHTML =
+        game.teamB +
+        " ↓<br>" +
+        game.teamA +
+        " →";
+
+    board.appendChild(
+        corner
+    );
+
+
+    /* TOP NUMBERS */
+
+    for (
+        let column = 0;
+        column < 10;
+        column++
+    ) {
+
+        const cell =
+            document.createElement(
+                "div"
+            );
+
+        cell.className =
+            "cell axis";
+
+        if (topNumbers) {
+
+            cell.textContent =
+                topNumbers[column];
+
+        }
+
+        board.appendChild(
+            cell
+        );
+    }
+
+
+    /* ROWS */
+
+    for (
+        let row = 0;
+        row < 10;
+        row++
+    ) {
+
+
+        /* LEFT NUMBER */
+
+        const leftCell =
+            document.createElement(
+                "div"
+            );
+
+        leftCell.className =
+            "cell axis";
+
+        if (leftNumbers) {
+
+            leftCell.textContent =
+                leftNumbers[row];
+
+        }
+
+        board.appendChild(
+            leftCell
+        );
+
+
+        /* SQUARES */
+
+        for (
+            let column = 0;
+            column < 10;
+            column++
+        ) {
+
+            const index =
+                row * 10 + column;
+
+            const square =
+                document.createElement(
+                    "div"
+                );
+
+            square.className =
+                "cell " +
+                squares[index];
+
+
+            if (
+                squares[index] ===
+                "mine"
+            ) {
+
+                square.textContent =
+                    "YOU";
+
+            }
+
+
+            if (
+                squares[index] ===
+                "claimed"
+            ) {
+
+                square.textContent =
+                    "TAKEN";
+
+            }
+
+
+            square.addEventListener(
+                "click",
+                function() {
+
+                    selectSquare(
+                        index
+                    );
+
+                }
+            );
+
+
+            board.appendChild(
+                square
+            );
+        }
+    }
+
+
+    updateCounter();
+}
+
+
+/* =========================
+   SELECT SQUARE
+========================= */
+
+function selectSquare(index) {
+
+    if (!gameStarted) {
+        return;
+    }
+
+    if (gameLocked) {
+        return;
+    }
+
+    if (
+        squares[index] ===
+        "claimed"
+    ) {
+
+        return;
+    }
+
+
+    if (
+        squares[index] ===
+        "available"
+    ) {
+
+        squares[index] =
+            "mine";
+
+    }
+
+    else if (
+        squares[index] ===
+        "mine"
+    ) {
+
+        squares[index] =
+            "available";
+    }
+
+
+    drawBoard();
+
+
+    /* CHECK FULL BOARD */
+
+    const boardFull =
+        squares.every(
+            square =>
+                square !==
+                "available"
+        );
+
+
+    if (boardFull) {
+
+        lockBoard();
+
+    }
+}
+
+
+/* =========================
+   LOCK BOARD
+========================= */
+
+function lockBoard() {
+
+    gameLocked = true;
+
+    gameStarted = false;
+
+
+    /* RANDOM NUMBERS */
+
+    topNumbers =
+        shuffle(
+            [
+                0,1,2,3,4,
+                5,6,7,8,9
+            ]
+        );
+
+    leftNumbers =
+        shuffle(
+            [
+                0,1,2,3,4,
+                5,6,7,8,9
+            ]
+        );
+
+
+    startButton.disabled =
+        true;
+
+
+    message.innerHTML =
+
+        '<strong class="locked">' +
+        '🔒 BOARD LOCKED' +
+        '</strong><br><br>' +
+
+        'All 100 squares have been ' +
+        'claimed.<br>' +
+
+        'The numbers have been ' +
+        'randomly assigned.';
+
+
+    drawBoard();
+}
+
+
+/* =========================
+   CREATE GAME
+========================= */
+
+createGameButton.addEventListener(
+    "click",
+    function() {
+
+        const teamA =
+            document.getElementById(
+                "teamA"
+            ).value.trim();
+
+        const teamB =
+            document.getElementById(
+                "teamB"
+            ).value.trim();
+
+        const price =
+            Number(
+                document.getElementById(
+                    "price"
+                ).value
+            );
+
+
+        game.teamA =
+            teamA || "Team A";
+
+        game.teamB =
+            teamB || "Team B";
+
+        game.price =
+            price || 0;
+
+        game.id =
+            createGameId();
+
+
+        /* RESET GAME */
+
+        squares =
+            Array(100).fill(
+                "available"
+            );
+
+        gameStarted =
+            false;
+
+        gameLocked =
+            false;
+
+        topNumbers =
+            null;
+
+        leftNumbers =
+            null;
+
+
+        /* DISPLAY GAME */
+
+        gameTitle.textContent =
+            game.teamA +
+            " vs " +
+            game.teamB;
+
+
+        gameInfo.innerHTML =
+            "Game #" +
+            game.id +
+            " &nbsp; • &nbsp; " +
+
+            "$" +
+            game.price.toFixed(2) +
+            " per square &nbsp; • &nbsp; " +
+
+            "100 squares";
+
+
+        gameLink.textContent =
+            window.location.href
+            .split("#")[0] +
+            "#game=" +
+            game.id;
+
+
+        createScreen
+            .classList
+            .add("hidden");
+
+
+        gameScreen
+            .classList
+            .remove("hidden");
+
+
+        startButton.disabled =
+            false;
+
+
+        message.textContent =
+            "Game created. " +
+            "Start picking when you're ready.";
+
+
+        drawBoard();
+
+    }
+);
+
+
+/* =========================
+   START PICKING
+========================= */
+
+startButton.addEventListener(
+    "click",
+    function() {
+
+        if (gameLocked) {
+            return;
+        }
+
+
+        gameStarted =
+            true;
+
+
+        startButton.disabled =
+            true;
+
+
+        message.innerHTML =
+
+            "<strong>" +
+            "Pick your squares." +
+            "</strong><br><br>" +
+
+            "🟩 Green = available<br>" +
+
+            "🟨 Yellow = your square<br>" +
+
+            "🟥 Red = already picked";
+
+
+        drawBoard();
+
+    }
+);
+
+
+/* =========================
+   RESET
+========================= */
+
+resetButton.addEventListener(
+    "click",
+    function() {
+
+        squares =
+            Array(100).fill(
+                "available"
+            );
+
+        gameStarted =
+            false;
+
+        gameLocked =
+            false;
+
+        topNumbers =
+            null;
+
+        leftNumbers =
+            null;
+
+
+        startButton.disabled =
+            false;
+
+
+        message.textContent =
+            "Game reset. " +
+            "Start picking when you're ready.";
+
+
+        drawBoard();
+
+    }
+);
+
+
+/* =========================
+   INITIAL BOARD
+========================= */
+
+drawBoard();
+
+</script>
+
+</body>
+  </html>
